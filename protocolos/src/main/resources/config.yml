@@ -1,0 +1,79 @@
+coap:
+  # Listener principal
+  host: localhost  # Enderço do servidor - 0.0.0.0 para abrir para TODAS conexões externas
+  port: 5683       # Porta do servidor
+
+  # Bloco de transferência
+  block_size: 1024           # Tamanho do bloco em bytes
+  max_incoming_block: 16384  # Tamanho máximo de transferência de bloco (16 KB)
+
+  # Rotas do servidor
+  routes:
+    - path: /coap/barrento
+      method: POST
+      description: Rota para receber mensagens no barramento
+
+  # Configurações de cliente
+  client:
+    block_size: 1024           # Tamanho do bloco em bytes
+    max_incoming_block: 16384  # Tamanho máximo de transferência de bloco (16 KB)
+
+mqtt:
+  # Listener principal
+  bind: 127.0.0.1  # Endereço do broker - 0.0.0.0 para abrir para TODAS conexões externas
+  port: 1883       # Porta do broker
+
+  # Mensagens em fila
+  queued_message:
+    max_queue_size: 10
+    strategy: discard  # discard | discard-oldest
+
+  # Topic alias
+  topic_alias:
+    enabled: true
+    max_per_client: 2
+
+  # Expiração de mensagens (segundos)
+  message_expiry:
+    max_interval: 10
+
+  # Expiração de sessão (segundos)
+  session_expiry:
+    max_interval: 10
+
+  # Keep-alive
+  keep_alive:
+    allow_unlimited: true
+    max_keep_alive: 5
+
+  # Tamanho máximo dos pacotes MQTT
+  packets:
+    max_packets_size: 1048576  # 1 MB
+
+  # Máximo de pacotes pendentes por cliente
+  receive_maximum:
+    server_receive_maximum: 5
+
+  # QoS máximo aceito
+  qos:
+    max_qos: 2
+
+  # Wildcards (+ e #)
+  wildcard_subscriptions:
+    enabled: true
+
+  # Shared subscriptions
+  shared_subscriptions:
+    enabled: true
+
+  # Identificador de subscription
+  subscription_identifier:
+    enabled: true
+
+  # Restrições gerais
+  restrictions:
+    max_connections: 5
+
+  # Persistência
+  persistence:
+    mode: in_memory     # in_memory | file

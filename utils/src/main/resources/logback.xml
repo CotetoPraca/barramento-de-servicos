@@ -31,6 +31,9 @@
         <target>System.err</target>
     </appender>
 
+    <!-- Suprimir logs de INFO do Exodus -->
+    <logger name="jetbrains.exodus.env.EnvironmentImpl" level="WARN"/>
+
     <!-- Configuração do root logger -->
     <root level="DEBUG">
         <appender-ref ref="DEBUG_STDOUT"/>
