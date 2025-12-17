@@ -1,27 +1,21 @@
 coap:
-  # Listener principal
-  host: localhost  # Enderço do servidor - 0.0.0.0 para abrir para TODAS conexões externas
-  port: 5683       # Porta do servidor
+  # Configuração do servidor CoAP
+  host: localhost  # Endereço do servidor - 0.0.0.0 para abrir para TODAS conexões externas
+  port: 5683       # Porta do servidor CoAP (padrão: 5683)
 
-  # Bloco de transferência
-  block_size: 1024           # Tamanho do bloco em bytes
-  max_incoming_block: 16384  # Tamanho máximo de transferência de bloco (16 KB)
+  # Configurações de blocos para o servidor
+  block_size: 1024           # Tamanho do bloco em bytes (padrão: 1024)
+  max_incoming_block: 16384  # Tamanho máximo de transferência (16 KB)
 
-  # Rotas do servidor
-  routes:
-    - path: /coap/barrento
-      method: POST
-      description: Rota para receber mensagens no barramento
-
-  # Configurações de cliente
+  # Configurações de cliente CoAP
   client:
-    block_size: 1024           # Tamanho do bloco em bytes
-    max_incoming_block: 16384  # Tamanho máximo de transferência de bloco (16 KB)
+    block_size: 1024           # Tamanho do bloco para envio
+    max_incoming_block: 16384  # Tamanho máximo para recebimento
 
 mqtt:
-  # Listener principal
+  # Configurações do broker MQTT
   bind: 127.0.0.1  # Endereço do broker - 0.0.0.0 para abrir para TODAS conexões externas
-  port: 1883       # Porta do broker
+  port: 1883       # Porta do broker MQTT (padrão: 1883)
 
   # Mensagens em fila
   queued_message:
@@ -76,4 +70,4 @@ mqtt:
 
   # Persistência
   persistence:
-    mode: in_memory     # in_memory | file
+    mode: in_memory  # in_memory | file

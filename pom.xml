@@ -58,11 +58,11 @@
             <version>2024.8</version>
         </dependency>
 
-        <!-- https://mvnrepository.com/artifact/io.github.open-coap/coap-core -->
+        <!-- https://mvnrepository.com/artifact/org.eclipse.californium/californium-core -->
         <dependency>
-            <groupId>io.github.open-coap</groupId>
-            <artifactId>coap-core</artifactId>
-            <version>6.30.0</version>
+            <groupId>org.eclipse.californium</groupId>
+            <artifactId>californium-core</artifactId>
+            <version>4.0.0-M6</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
