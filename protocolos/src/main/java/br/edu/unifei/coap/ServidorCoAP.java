@@ -41,7 +41,7 @@ public class ServidorCoAP {
     /**
      * Construtor que carrega o YAML e configura o servidor CoAP.
      *
-     * @param protocoloCoAP
+     * @param protocoloCoAP Instância do {@link ProtocoloCoAP} para callback.
      */
     public ServidorCoAP(ProtocoloCoAP protocoloCoAP) {
         this.protocoloCoAP = protocoloCoAP;
