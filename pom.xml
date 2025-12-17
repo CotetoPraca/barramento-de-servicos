@@ -55,7 +55,7 @@
         <dependency>
             <groupId>com.hivemq</groupId>
             <artifactId>hivemq-community-edition-embedded</artifactId>
-            <version>2024.8</version>
+            <version>2025.5</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.eclipse.californium/californium-core -->
