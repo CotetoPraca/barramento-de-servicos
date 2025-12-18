@@ -4,6 +4,7 @@ import br.edu.unifei.barramento.gerenciamento.GerenciadorDeServicos;
 import br.edu.unifei.modelos.mensagem.Mensagem;
 import br.edu.unifei.modelos.protocolo.Protocolo;
 import br.edu.unifei.utils.LogUtils;
+import com.google.gson.JsonPrimitive;
 
 import java.util.Map;
 import java.util.UUID;
@@ -98,7 +99,9 @@ public class Barramento {
         } else if (destino.contains("embarcado")) {
             sufixo_timestamp += "_embarcado";
         }
-        mensagem.adicionarTimestampAoMetadata(String.format("timestamp_bus_msg_enviada%s", sufixo_timestamp));
+        mensagem.adicionarAoMetadata(
+                String.format("timestamp_bus_msg_enviada%s", sufixo_timestamp),
+                new JsonPrimitive(System.currentTimeMillis()));
         if (protocoloDestino == null) {
             LogUtils.logWarn("Protocolo de destino não encontrado para o endpoint '%s'. " +
                     "Enviando via protocolo de origem '%s'.", destino, protocoloOrigem.getNomeProtocolo());

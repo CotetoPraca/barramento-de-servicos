@@ -4,6 +4,7 @@ import br.edu.unifei.modelos.mensagem.Mensagem;
 import br.edu.unifei.modelos.protocolo.Protocolo;
 import br.edu.unifei.utils.LogUtils;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import org.eclipse.paho.client.mqttv3.*;
 
 import java.nio.charset.StandardCharsets;
@@ -116,8 +117,9 @@ public class ProtocoloMQTT extends Protocolo implements MqttCallback {
             } else if (mensagemRecebida.getOrigem().contains("embarcado")) {
                 sufixo_timestamp += "_embarcado";
             }
-            mensagemRecebida.adicionarTimestampAoMetadata(
-                    String.format("timestamp_bus_msg_recebida%s", sufixo_timestamp));
+            mensagemRecebida.adicionarAoMetadata(
+                    String.format("timestamp_bus_msg_recebida%s", sufixo_timestamp),
+                    new JsonPrimitive(System.currentTimeMillis()));
 
             if (acao.equals("ENVIAR_MENSAGEM") && destino.isEmpty()) {
                 JsonObject conteudoErro = new JsonObject();

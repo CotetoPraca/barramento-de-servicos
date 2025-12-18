@@ -7,6 +7,7 @@ import br.edu.unifei.modelos.mensagem.Mensagem;
 import br.edu.unifei.modelos.protocolo.Protocolo;
 import br.edu.unifei.utils.LogUtils;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 
 /**
  * Worker responsável por processar as mensagens recebidas, executando os comandos apropriados. Cada implementação de
@@ -98,10 +99,14 @@ public class WorkerDeProcessamento implements Runnable {
                 Comando comando = criarComando(mensagem, this.protocolo);
 
                 if (comando != null) {
-                    mensagem.adicionarTimestampAoMetadata("timestamp_bus_processamento_inicio");
+                    mensagem.adicionarAoMetadata(
+                            "timestamp_bus_processamento_inicio",
+                            new JsonPrimitive(System.currentTimeMillis()));
                     Mensagem resposta = comando.executar(mensagem, barramento);
                     if (resposta != null) {
-                        resposta.adicionarTimestampAoMetadata("timestamp_bus_processamento_fim");
+                        resposta.adicionarAoMetadata(
+                                "timestamp_bus_processamento_fim",
+                                new JsonPrimitive(System.currentTimeMillis()));
                         barramento.enviarMensagem(resposta, this.protocolo);
                         LogUtils.logInfo("Mensagem processada e enviada.");
                     } else {

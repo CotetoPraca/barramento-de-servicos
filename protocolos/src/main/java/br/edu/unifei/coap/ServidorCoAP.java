@@ -4,6 +4,7 @@ import br.edu.unifei.modelos.mensagem.Mensagem;
 import br.edu.unifei.utils.LogUtils;
 import br.edu.unifei.utils.YamlUtils;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import org.eclipse.californium.core.CoapExchange;
 import org.eclipse.californium.core.CoapResource;
 import org.eclipse.californium.core.CoapServer;
@@ -161,8 +162,9 @@ public class ServidorCoAP {
                     } else if (mensagemRecebida.getOrigem().contains("embarcado")) {
                         sufixo_timestamp += "_embarcado";
                     }
-                    mensagemRecebida.adicionarTimestampAoMetadata(
-                            String.format("timestamp_bus_msg_recebida%s", sufixo_timestamp));
+                    mensagemRecebida.adicionarAoMetadata(
+                            String.format("timestamp_bus_msg_recebida%s", sufixo_timestamp),
+                            new JsonPrimitive(System.currentTimeMillis()));
 
                     if (acao.equals("ENVIAR_MENSAGEM") && destino.isEmpty()) {
                         Mensagem mensagemErro = getMensagemErro(mensagemRecebida);
