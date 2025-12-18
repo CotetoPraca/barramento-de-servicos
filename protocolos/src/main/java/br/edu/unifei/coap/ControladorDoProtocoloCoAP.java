@@ -19,9 +19,8 @@ public class ControladorDoProtocoloCoAP extends ControladorDoBarramento {
     /**
      * Construtor que inicializa o controlador CoAP e configura o protocolo CoAP.
      *
-     * @throws IOException Se ocorrer um erro durante a configuração do protocolo CoAP.
      */
-    public ControladorDoProtocoloCoAP(Barramento barramento) throws IOException {
+    public ControladorDoProtocoloCoAP(Barramento barramento) {
         super(barramento);
         this.protocoloCoAP = new ProtocoloCoAP();
         this.protocoloCoAP.setControlador(this);
