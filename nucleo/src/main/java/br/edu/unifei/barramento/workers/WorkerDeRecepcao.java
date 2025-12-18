@@ -4,6 +4,8 @@ import br.edu.unifei.barramento.FilaDeMensagens;
 import br.edu.unifei.modelos.mensagem.Mensagem;
 import br.edu.unifei.utils.LogUtils;
 
+import java.util.concurrent.CountDownLatch;
+
 /**
  * Worker responsável por receber mensagens e adicioná-las à fila para processamento posterior. Cada implementação
  * de {@link br.edu.unifei.modelos.protocolo.Protocolo} pode ter uma variação específica desse worker.
@@ -21,9 +23,9 @@ public class WorkerDeRecepcao implements Runnable {
     private final FilaDeMensagens fila;
 
     /**
-     * Indica se o worker está ativo. Responsável por manter o loop de execução do worker.
+     * Latch usado para bloquear a thread até que o worker seja parado.
      */
-    private boolean ativo;
+    private final CountDownLatch latch;
 
     /**
      * Construtor do WorkerDeRecepcao.
@@ -32,7 +34,7 @@ public class WorkerDeRecepcao implements Runnable {
      */
     public WorkerDeRecepcao(FilaDeMensagens fila) {
         this.fila = fila;
-        this.ativo = true;
+        this.latch = new CountDownLatch(1);
     }
 
     /**
@@ -46,20 +48,26 @@ public class WorkerDeRecepcao implements Runnable {
     }
 
     /**
-     * Método de execução do worker. Enquanto estiver ativo, o worker ficará em estado de espera.
+     * Executa o worker. A thread fica bloqueada aguardando o {@code parar()} ser chamado, liberando
+     * recursos de CPU enquanto aguarda.
      */
     @Override
     public void run() {
-        while (ativo) {
-            // Aguarda interrupção do worker
+        try {
+            LogUtils.logInfo("Worker de Recepção inciando e aguardando...");
+            latch.await();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LogUtils.logWarn("Worker de Recepção interrompido por exceção: %s", e.getMessage());
         }
-        LogUtils.logInfo("Worker de Recepção interrompido.");
+        LogUtils.logInfo("Worker de Recepção encerrado.");
     }
 
     /**
-     * Sinaliza que o loop de execução do worker deve ser interrompido.
+     * Para o worker liberando a thread bloqueada no latch.
      */
     public void parar() {
-        this.ativo = false;
+        latch.countDown();
+        LogUtils.logInfo("Sinal de parada enviado ao Worker de Recepção.");
     }
 }
