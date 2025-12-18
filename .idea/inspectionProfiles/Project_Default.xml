@@ -1,6 +1,36 @@
 <component name="InspectionProjectProfileManager">
   <profile version="1.0">
     <option name="myName" value="Project Default" />
+    <inspection_tool class="ThrowablePrintStackTrace" enabled="true" level="WARNING" enabled_by_default="true">
+      <scope name="Tests" level="WARNING" enabled="false" />
+    </inspection_tool>
+    <inspection_tool class="VulnerableLibrariesLocal" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="isIgnoringEnabled" value="true" />
+      <option name="ignoredModules">
+        <list>
+          <option value="barramento-de-servicos" />
+          <option value="barramento-de-servicos" />
+          <option value="barramento-de-servicos" />
+          <option value="barramento-de-servicos" />
+        </list>
+      </option>
+      <option name="ignoredPackages">
+        <list>
+          <option value="org.bouncycastle:bcpkix-jdk18on:1.78.1" />
+          <option value="org.jetbrains.kotlin:kotlin-stdlib:1.2.21" />
+          <option value="org.apache.commons:commons-compress:1.12" />
+          <option value="org.apache.commons:commons-lang3:3.14.0" />
+        </list>
+      </option>
+      <option name="ignoredReasons">
+        <list>
+          <option value="Not exploitable" />
+          <option value="Not exploitable" />
+          <option value="Not exploitable" />
+          <option value="Not exploitable" />
+        </list>
+      </option>
+    </inspection_tool>
     <inspection_tool class="unused" enabled="false" level="WARNING" enabled_by_default="false" checkParameterExcludingHierarchy="false">
       <option name="LOCAL_VARIABLE" value="true" />
       <option name="FIELD" value="true" />
