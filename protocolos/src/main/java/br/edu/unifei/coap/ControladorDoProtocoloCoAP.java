@@ -5,8 +5,6 @@ import br.edu.unifei.barramento.ControladorDoBarramento;
 import br.edu.unifei.barramento.workers.WorkerDeProcessamento;
 import br.edu.unifei.barramento.workers.WorkerDeRecepcao;
 
-import java.io.IOException;
-
 /**
  * Controlador responsável por gerenciar a comunicação do protocolo CoAP, inicializando os workers responsáveis por
  * receber e processar mensagens. Lida também com a desconexão apropriada dos recursos CoAP quando a aplicação é
