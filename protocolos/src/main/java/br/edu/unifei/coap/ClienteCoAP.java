@@ -82,7 +82,6 @@ public class ClienteCoAP {
 
             URI uri = new URI(destino);
             client = new CoapClient(uri);
-            client.setEndpoint(null);
 
             if (configuration != null) {
                 client.setTimeout(configuration.get(CoapConfig.ACK_TIMEOUT, TimeUnit.MILLISECONDS));
