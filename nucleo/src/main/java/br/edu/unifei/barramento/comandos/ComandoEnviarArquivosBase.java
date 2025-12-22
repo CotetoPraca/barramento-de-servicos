@@ -7,6 +7,7 @@ import br.edu.unifei.utils.LogUtils;
 import com.google.gson.JsonObject;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 
 /**
@@ -30,23 +31,24 @@ public class ComandoEnviarArquivosBase implements Comando {
             resultado.add("metadata", mensagem.getConteudo().getAsJsonObject("metadata"));
         }
 
-        File[] files = FileUtils.getFiles(
-                "modelos/mensagem/Mensagem.java",
-                "modelos/servico/Servico.java"
-        );
+        try {
+            File[] files = FileUtils.getFiles(
+                    "modelos/mensagem/Mensagem.java",
+                    "modelos/servico/Servico.java"
+            );
 
-        if (files == null) {
+            byte[] zipBytes = FileUtils.zipFiles(files);
+            String zipBase64 = FileUtils.encodeToBase64(zipBytes);
+            resultado.addProperty("resposta", zipBase64);
+            return new Mensagem("ARQUIVOS_BASE", "barramento", mensagem.getOrigem(), resultado);
+
+        } catch (FileNotFoundException e) {
             LogUtils.logError("Nenhum arquivo foi encontrado. Abortando envio.");
 
             resultado.addProperty("erro", "Erro ao encontrar os arquivos de base. " +
                     "Verifique as configurações do barramento.");
             return new Mensagem("ERRO_ENVIO", "barramento", mensagem.getOrigem(), resultado);
-        }
 
-        try {
-            String zipBase64 = FileUtils.zipAndEncodeFiles(files);
-            resultado.addProperty("resposta", zipBase64);
-            return new Mensagem("ARQUIVOS_BASE", "barramento", mensagem.getOrigem(), resultado);
         } catch (IOException e) {
             LogUtils.logError("Erro ao compactar e codificar os arquivos. %s", e.getMessage());
             resultado.addProperty("erro", "Erro ao compactar e codificar os arquivos. " +
