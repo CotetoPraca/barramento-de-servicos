@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 public class BrokerMQTTTest {
     public static void main(String[] args) {
         BrokerMQTT broker = new BrokerMQTT();
-        broker.startBroker();
+        broker.iniciarBroker();
 
         // Aguarda o broker iniciar
         try {
@@ -44,6 +44,6 @@ public class BrokerMQTTTest {
         // Finaliza o cliente e o broker
         System.out.println("Finalizando o cliente e o broker...");
         clienteMqtt.desconectar();
-        broker.stopBroker();
+        broker.pararBroker();
     }
 }

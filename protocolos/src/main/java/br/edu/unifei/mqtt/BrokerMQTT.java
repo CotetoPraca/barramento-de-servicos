@@ -26,7 +26,7 @@ public class BrokerMQTT {
     private EmbeddedHiveMQ hiveMQ;
 
     /** Diretório temporário onde o {@code config.xml} é gerado a partir do YAML.**/
-    private final Path generatedConfigDir;
+    private final Path hiveMQConfigDir;
 
     /**
      * Construtor que carrega o YAML, gera o {@code config.xml} e prepara o broker.
@@ -37,7 +37,7 @@ public class BrokerMQTT {
     public BrokerMQTT() {
         try {
             Map<String, Object> config = YamlUtils.loadYamlConfig();
-            this.generatedConfigDir = generatedHiveMQConfig(config);
+            this.hiveMQConfigDir = gerarHiveMQConfig(config);
         } catch (Exception ex) {
             LogUtils.logError("Erro ao configurar o broker MQTT: %s", ex.getMessage());
             throw new RuntimeException("Falha ao configurar o broker MQTT", ex);
@@ -50,7 +50,7 @@ public class BrokerMQTT {
      * @param config Mapa de configurações carregado do YAML.
      * @return Path do diretório temporário contendo o {@code config.xml}.
      */
-    private Path generatedHiveMQConfig(Map<String, Object> config) {
+    private Path gerarHiveMQConfig(Map<String, Object> config) {
         try {
             Integer port = YamlUtils.getInt(config, "mqtt.port", 1883);
             String bind = YamlUtils.getString(config, "mqtt.bind", "127.0.0.1");
@@ -171,8 +171,8 @@ public class BrokerMQTT {
      *     Utiliza o {@code config.xml} gerado a partir do YAML. Caso o HiveMQ não consiga iniciar, os erros são logados.
      * </p>
      */
-    public void startBroker() {
-        EmbeddedHiveMQBuilder builder = EmbeddedHiveMQ.builder().withConfigurationFolder(generatedConfigDir);
+    public void iniciarBroker() {
+        EmbeddedHiveMQBuilder builder = EmbeddedHiveMQ.builder().withConfigurationFolder(hiveMQConfigDir);
 
         hiveMQ = builder.build();
         try {
@@ -189,7 +189,7 @@ public class BrokerMQTT {
      *     Todos os recursos do HiveMQ são liberados e logs de encerramento são gerados.
      * </p>
      */
-    public void stopBroker() {
+    public void pararBroker() {
         try {
             hiveMQ.stop().join();
             LogUtils.logInfo("Broker MQTT encerrado com sucesso.");

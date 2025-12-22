@@ -38,7 +38,7 @@ public class App {
         Barramento barramento = new Barramento(new GerenciadorDeServicos());
 
         BrokerMQTT brokerMQTT = new BrokerMQTT();
-        brokerMQTT.startBroker();
+        brokerMQTT.iniciarBroker();
 
         ControladorDoBarramento controladorMQTT = new ControladorDoProtocoloMQTT(barramento);
         controladorMQTT.iniciar();
@@ -52,7 +52,7 @@ public class App {
             LogUtils.logInfo("Encerrando aplicação...");
             controladorMQTT.parar();
             controladorCoAP.parar();
-            brokerMQTT.stopBroker();
+            brokerMQTT.pararBroker();
             LogUtils.logInfo("Aplicação encerrada.");
         }));
     }
