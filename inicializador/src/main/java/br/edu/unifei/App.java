@@ -8,8 +8,6 @@ import br.edu.unifei.mqtt.BrokerMQTT;
 import br.edu.unifei.mqtt.ControladorDoProtocoloMQTT;
 import br.edu.unifei.utils.LogUtils;
 
-import java.io.IOException;
-
 /**
  * Classe principal do Barramento de Serviços, responsável por inicializar o loop principal da aplicação e gerenciar a
  * execução dos controladores de protocolo (MQTT e CoAP).
@@ -31,9 +29,8 @@ public class App {
      * recursos sejam liberados quando a aplicação for interrompida.
      *
      * @param args Argumentos de linha de comando (não utilizados).
-     * @throws IOException Se ocorrer um erro de I/O durante a inicialização dos controladores.
      */
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args){
         LogUtils.logInfo("Iniciando aplicação...");
         Barramento barramento = new Barramento(new GerenciadorDeServicos());
 
