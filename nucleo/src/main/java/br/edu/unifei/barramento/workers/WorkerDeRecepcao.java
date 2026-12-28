@@ -3,8 +3,10 @@ package br.edu.unifei.barramento.workers;
 import br.edu.unifei.barramento.FilaDeMensagens;
 import br.edu.unifei.modelos.mensagem.Mensagem;
 import br.edu.unifei.utils.LogUtils;
+import com.google.gson.JsonPrimitive;
 
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Worker responsável por receber mensagens e adicioná-las à fila para processamento posterior. Cada implementação
@@ -21,6 +23,8 @@ public class WorkerDeRecepcao implements Runnable {
      * A {@link FilaDeMensagens} que armazena as mensagens recebidas para serem processadas.
      */
     private final FilaDeMensagens fila;
+
+    private static final AtomicInteger receivedCount = new AtomicInteger(0);
 
     /**
      * Latch usado para bloquear a thread até que o worker seja parado.
@@ -43,6 +47,9 @@ public class WorkerDeRecepcao implements Runnable {
      * @param mensagem A mensagem recebida a ser adicionada à {@link FilaDeMensagens}.
      */
     public void adicionarMensagemAFila(Mensagem mensagem) {
+        int rcvCount = receivedCount.incrementAndGet();
+        mensagem.adicionarAoMetadata("s3b_last_received_count", new JsonPrimitive(rcvCount));
+        LogUtils.logDebug("Total atual de mensagens recebidas: %d", rcvCount);
         fila.adicionar(mensagem);
         LogUtils.logInfo("Mensagem recebida e adicionada à fila.");
     }

@@ -39,11 +39,8 @@ public class ComandoRegistrarServico implements Comando {
                 "resultado", String.format("Serviço '%s' registrado com sucesso.", this.servico)
         );
 
-        // Mantém os metadados da mensagem original se houver
-        if (mensagem.getConteudo().has("metadata")) {
-            resultado.add("metadata", mensagem.getConteudo().getAsJsonObject("metadata"));
-        }
-
-        return new Mensagem("CONFIRMACAO_REGISTRO", "barramento", mensagem.getOrigem(), resultado);
+        Mensagem resposta = new Mensagem("CONFIRMACAO_REGISTRO", "barramento", mensagem.getOrigem(), resultado);
+        resposta.copiarMetadataDe(mensagem);
+        return resposta;
     }
 }

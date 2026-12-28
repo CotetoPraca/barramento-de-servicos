@@ -4,6 +4,9 @@ import br.edu.unifei.barramento.Barramento;
 import br.edu.unifei.barramento.ControladorDoBarramento;
 import br.edu.unifei.barramento.workers.WorkerDeProcessamento;
 import br.edu.unifei.barramento.workers.WorkerDeRecepcao;
+import br.edu.unifei.utils.YamlUtils;
+
+import java.util.Map;
 
 /**
  * Classe responsável por gerenciar a comunicação utilizando o protocolo MQTT, inicializando os workers responsáveis
@@ -30,15 +33,21 @@ public class ControladorDoProtocoloMQTT extends ControladorDoBarramento {
      */
     @Override
     protected void iniciarWorkers() {
-        workerDeRecepcao = new WorkerDeRecepcao(filaDeMensagens);
-        workerDeProcessamento = new WorkerDeProcessamento(
-                protocoloMQTT,
-                barramento,
-                filaDeMensagens
-        );
+        Map<String, Object> config = YamlUtils.loadYamlConfig();
+        int nWorkers = YamlUtils.getInt(config, "mqtt.workers", 4);
 
-        new Thread(workerDeRecepcao).start();
-        new Thread(workerDeProcessamento).start();
+        for (int i = 0; i < nWorkers; i++) {
+            WorkerDeProcessamento worker = new WorkerDeProcessamento(
+                    protocoloMQTT, barramento, filaDeMensagens
+            );
+            workersDeProcessamento.add(worker);
+            Thread t = new Thread(worker, "mqtt_worker-" + i);
+            t.setDaemon(true);
+            t.start();
+        }
+
+        workerDeRecepcao = new WorkerDeRecepcao(filaDeMensagens);
+        new Thread(workerDeRecepcao, "mqtt-reception-worker").start();
     }
 
     /**
@@ -49,6 +58,6 @@ public class ControladorDoProtocoloMQTT extends ControladorDoBarramento {
     protected void pararWorkers() {
         protocoloMQTT.desconectar();
         workerDeRecepcao.parar();
-        workerDeProcessamento.parar();
+        workersDeProcessamento.forEach(WorkerDeProcessamento::parar);
     }
 }

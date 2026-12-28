@@ -37,11 +37,8 @@ public class ComandoCadastrarEnpoint implements Comando {
         JsonObject resultado = new JsonObject();
         resultado.addProperty("resultado", "Endpoint registrado com sucesso.");
 
-        // Mantém os metadados da mensagem original se houver
-        if (mensagem.getConteudo().has("metadata")) {
-            resultado.add("metadata", mensagem.getConteudo().getAsJsonObject("metadata"));
-        }
-
-        return new Mensagem("CONFIRMACAO_CADASTRO", "barramento", mensagem.getOrigem(), resultado);
+        Mensagem resposta = new Mensagem("CONFIRMACAO_CADASTRO", "barramento", mensagem.getOrigem(), resultado);
+        resposta.copiarMetadataDe(mensagem);
+        return resposta;
     }
 }

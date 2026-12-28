@@ -5,8 +5,12 @@ import br.edu.unifei.utils.YamlUtils;
 import com.hivemq.embedded.EmbeddedHiveMQ;
 import com.hivemq.embedded.EmbeddedHiveMQBuilder;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Classe responsável por inicializar e gerenciar um broker MQTT embarcado usando HiveMQ CE.
@@ -55,8 +59,8 @@ public class BrokerMQTT {
             Integer port = YamlUtils.getInt(config, "mqtt.port", 1883);
             String bind = YamlUtils.getString(config, "mqtt.bind", "127.0.0.1");
 
-            Integer qmSize = YamlUtils.getInt(config, "mqtt.queue_message.max_queue_size", 10);
-            String qmStrategy = YamlUtils.getString(config, "mqtt.queue_message.strategy", "discard");
+            Integer qmSize = YamlUtils.getInt(config, "mqtt.queued_message.max_queue_size", 10);
+            String qmStrategy = YamlUtils.getString(config, "mqtt.queued_message.strategy", "discard");
 
             Boolean taEnabled = YamlUtils.getBoolean(config, "mqtt.topic_alias.enabled", true);
             Integer taMaxPerClient = YamlUtils.getInt(config, "mqtt.topic_alias.max_per_client", 2);
@@ -68,7 +72,7 @@ public class BrokerMQTT {
             Boolean kaUnlimited = YamlUtils.getBoolean(config, "mqtt.keep_alive.allow_unlimited", true);
             Integer kaMax = YamlUtils.getInt(config, "mqtt.keep_alive.max_keep_alive", 5);
 
-            Integer packMaxSize = YamlUtils.getInt(config, "mqtt.packets.max_packets_size", 1048576);
+            Integer packMaxSize = YamlUtils.getInt(config, "mqtt.packets.max_packet_size", 1048576);
 
             Integer rcvMaxServer = YamlUtils.getInt(config, "mqtt.receive_maximum.server_receive_maximum", 5);
 
@@ -82,7 +86,9 @@ public class BrokerMQTT {
 
             Integer restMaxConn = YamlUtils.getInt(config, "mqtt.restrictions.max_connections", 5);
 
-            String persistence = YamlUtils.getString(config, "mqtt.persistence.mode", "in_memory");
+            String persistence = YamlUtils.getString(config, "mqtt.persistence.mode", "in-memory")
+                    .toLowerCase()
+                    .replace("_", "-");
 
             String xml= """
                     <hivemq>
@@ -155,9 +161,9 @@ public class BrokerMQTT {
                                     kaUnlimited, kaMax, packMaxSize, rcvMaxServer, qosMax, wildcard, shared,
                                     identifier, restMaxConn, persistence);
 
-            Path dir = java.nio.file.Files.createTempDirectory("hivemq-config");
+            Path dir = Files.createTempDirectory("hivemq-config");
             Path file = dir.resolve("config.xml");
-            java.nio.file.Files.writeString(file, xml);
+            Files.writeString(file, xml);
             return dir;
 
         } catch (Exception e) {
@@ -191,7 +197,19 @@ public class BrokerMQTT {
      */
     public void pararBroker() {
         try {
-            hiveMQ.stop().join();
+            if (hiveMQ != null) {
+                hiveMQ.stop().join();
+            }
+
+            if (hiveMQConfigDir != null) {
+                try (Stream<Path> stream = Files.walk(hiveMQConfigDir)) {
+                    stream.sorted(Comparator.reverseOrder()).forEach(p -> {
+                        try { Files.deleteIfExists(p); }
+                        catch (Exception ignored) {}
+                    });
+                }
+            }
+
             LogUtils.logInfo("Broker MQTT encerrado com sucesso.");
         } catch (final Exception ex) {
             LogUtils.logError("Erro ao encerrar o broker MQTT: %s", ex.getMessage());

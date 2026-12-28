@@ -37,11 +37,8 @@ public class ComandoRemoverServico implements Comando {
                 "resultado", String.format("Serviço '%s' removido com sucesso.", this.servico)
         );
 
-        // Mantém os metadados da mensagem original se houver
-        if (mensagem.getConteudo().has("metadata")) {
-            resultado.add("metadata", mensagem.getConteudo().getAsJsonObject("metadata"));
-        }
-
-        return new Mensagem("CONFIRMACAO_REMOCAO", "barramento", mensagem.getOrigem(), resultado);
+        Mensagem resposta = new Mensagem("CONFIRMACAO_REMOCAO", "barramento", mensagem.getOrigem(), resultado);
+        resposta.copiarMetadataDe(mensagem);
+        return resposta;
     }
 }

@@ -38,14 +38,10 @@ public class ComandoBuscarServico implements Comando {
         } else {
             resultado.addProperty("nome", this.servico);
             resultado.addProperty("bytecode", bytecode);
-
         }
 
-        // Mantém os metadados da mensagem original se houver
-        if (mensagem.getConteudo().has("metadata")) {
-            resultado.add("metadata", mensagem.getConteudo().getAsJsonObject("metadata"));
-        }
-
-        return new Mensagem("RESULTADO_BUSCA", "barramento", mensagem.getOrigem(), resultado);
+        Mensagem resposta = new Mensagem("RESULTADO_BUSCA", "barramento", mensagem.getOrigem(), resultado);
+        resposta.copiarMetadataDe(mensagem);
+        return resposta;
     }
 }

@@ -93,20 +93,23 @@ public class WorkerDeProcessamento implements Runnable {
      */
     @Override
     public void run() {
+        LogUtils.logInfo("Worker iniciado: %s", Thread.currentThread().getName());
         while (ativo) {
             Mensagem mensagem = fila.remover();
             if (mensagem != null) {
+                long inicio = System.currentTimeMillis();
                 Comando comando = criarComando(mensagem, this.protocolo);
 
                 if (comando != null) {
                     mensagem.adicionarAoMetadata(
-                            "timestamp_bus_processamento_inicio",
+                            "timestamp_s3b_processing_start",
                             new JsonPrimitive(System.currentTimeMillis()));
                     Mensagem resposta = comando.executar(mensagem, barramento);
                     if (resposta != null) {
                         resposta.adicionarAoMetadata(
-                                "timestamp_bus_processamento_fim",
+                                "timestamp_s3b_processing_end",
                                 new JsonPrimitive(System.currentTimeMillis()));
+                        resposta.adicionarAoMetadata("s3b_peak_queue_size", new JsonPrimitive(fila.getPeakSize()));
                         barramento.enviarMensagem(resposta, this.protocolo);
                         LogUtils.logInfo("Mensagem processada e enviada.");
                     } else {
@@ -116,11 +119,18 @@ public class WorkerDeProcessamento implements Runnable {
                 } else {
                     LogUtils.logInfo("Iniciando tentativa de envio da mensagem de %s para %s.",
                             mensagem.getOrigem(), mensagem.getDestino());
+                    mensagem.adicionarAoMetadata("s3b_peak_queue_size", new JsonPrimitive(fila.getPeakSize()));
                     barramento.enviarMensagem(mensagem, this.protocolo);
+                }
+
+                long fim = System.currentTimeMillis();
+                if (fim - inicio > 10) {
+                    LogUtils.logDebug("Mensagem processada em %dms pela thread %s",
+                            fim - inicio, Thread.currentThread().getName());
                 }
             }
         }
-        LogUtils.logInfo("Worker de Processamento encerrado.");
+        LogUtils.logInfo("Worker encerrado: %s", Thread.currentThread().getName());
     }
 
     /**

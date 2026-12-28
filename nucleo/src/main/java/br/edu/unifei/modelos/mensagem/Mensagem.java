@@ -96,4 +96,15 @@ public class Mensagem {
     public void adicionarAoMetadata(String campo, JsonElement valor) {
         this.metadata.add(campo, valor);
     }
+
+    /**
+     * Copia o metadata de outra mensagem. Sobrescreve chaves existente ou adiciona novas.
+     *
+     * @param outra Objeto do tipo Mensagem cujo metadata será copiado.
+     */
+    public void copiarMetadataDe(Mensagem outra) {
+        outra.getMetadata().entrySet().forEach(entry ->
+                this.metadata.add(entry.getKey(), entry.getValue())
+        );
+    }
 }

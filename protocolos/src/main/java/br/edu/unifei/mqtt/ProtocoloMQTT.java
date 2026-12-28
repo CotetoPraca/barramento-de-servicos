@@ -3,24 +3,21 @@ package br.edu.unifei.mqtt;
 import br.edu.unifei.modelos.mensagem.Mensagem;
 import br.edu.unifei.modelos.protocolo.Protocolo;
 import br.edu.unifei.utils.LogUtils;
+import br.edu.unifei.utils.YamlUtils;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import org.eclipse.paho.client.mqttv3.*;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 /**
  * Classe responsável por configurar e gerenciar a comunicação MQTT, permitindo o envio, recebimento e tratamento de
  * mensagens, além de gerenciar a reconexão com o broker MQTT em caso de falhas.
  */
 public class ProtocoloMQTT extends Protocolo implements MqttCallback {
-
-    private static final String BROKER_URL = "tcp://localhost:1883";
-    private static final String CLIENT_ID = "barramento_mqtt";
-    private static final String TOPICO = "topico/barramento";
-    private static final int MAX_RETRIES = 5; // Máximo de tentativas
-    private static final long RETRY_DELAY_MS = 5000; // Tempo de espera entre tentativas (5 segundos)
-
+    private static final int MAX_RETRIES = 5;
+    private static final long RETRY_DELAY_MS = 5000;
     MqttClient cliente;
 
     /**
@@ -30,20 +27,27 @@ public class ProtocoloMQTT extends Protocolo implements MqttCallback {
         boolean connected = false;
         int tentativas = 0;
 
+        Map<String, Object> config = YamlUtils.loadYamlConfig();
+
+        String brokerUrl = String.format("tcp://%s:%s",
+                YamlUtils.getString(config,"mqtt.bind", "127.0.0.1"),
+                YamlUtils.getString(config, "mqtt.port", "1883")
+        );
+        String clientId = YamlUtils.getString(config, "mqtt.client.id", "barramento_mqtt");
+        String topico = YamlUtils.getString(config, "mqtt.client.topic", "topico/barramento");
+
+        LogUtils.logInfo("Iniciando cliente MQTT. Broker=%s ClientId=%s Topic=%s", brokerUrl, clientId, topico);
+
         while (!connected && tentativas < MAX_RETRIES) {
             try {
-                cliente = new MqttClient(BROKER_URL, CLIENT_ID);
+                cliente = new MqttClient(brokerUrl, clientId);
                 MqttConnectOptions options = new MqttConnectOptions();
                 options.setCleanSession(true);
-
-                // Define a classe ProtocoloMQTT como callback
+                options.setMaxInflight(1000);
                 cliente.setCallback(this);
-
                 cliente.connect(options);
-
-                cliente.subscribe(TOPICO);
-
-                connected = true;
+                cliente.subscribe(topico);
+                connected = true;;
                 LogUtils.logInfo("Cliente MQTT conectado ao broker com sucesso.");
 
             } catch (MqttException e) {
@@ -108,17 +112,18 @@ public class ProtocoloMQTT extends Protocolo implements MqttCallback {
 
             String acao = mensagemRecebida.getAcao();
             String destino = mensagemRecebida.getDestino();
+            String origem = mensagemRecebida.getOrigem();
 
             String sufixo_timestamp = "";
-            if (mensagemRecebida.getOrigem().contains("cliente")) {
-                sufixo_timestamp += "_cliente";
-            } else if (mensagemRecebida.getOrigem().contains("servidor")) {
-                sufixo_timestamp += "_servidor";
-            } else if (mensagemRecebida.getOrigem().contains("embarcado")) {
-                sufixo_timestamp += "_embarcado";
+            if (origem.contains("cliente")) {
+                sufixo_timestamp += "_client";
+            } else if (origem.contains("servidor")) {
+                sufixo_timestamp += "_server";
+            } else if (origem.contains("embarcado")) {
+                sufixo_timestamp += "_embedded";
             }
             mensagemRecebida.adicionarAoMetadata(
-                    String.format("timestamp_bus_msg_recebida%s", sufixo_timestamp),
+                    String.format("timestamp_s3b_received%s", sufixo_timestamp),
                     new JsonPrimitive(System.currentTimeMillis()));
 
             if (acao.equals("ENVIAR_MENSAGEM") && destino.isEmpty()) {
@@ -128,10 +133,11 @@ public class ProtocoloMQTT extends Protocolo implements MqttCallback {
                 Mensagem mensagemErro = new Mensagem(
                         "ERRO_ENVIO",
                         "barramento",
-                        mensagemRecebida.getOrigem(),
+                        origem,
                         conteudoErro
                 );
 
+                mensagemErro.copiarMetadataDe(mensagemRecebida);
                 this.enviarMensagem(mensagemErro);
                 return;
             }

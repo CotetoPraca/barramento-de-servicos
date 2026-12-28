@@ -93,14 +93,14 @@ public class Barramento {
         Protocolo protocoloDestino = getProtocoloPreferencia(destino);
         String sufixo_timestamp = "";
         if (destino.contains("cliente")) {
-            sufixo_timestamp += "_cliente";
+            sufixo_timestamp += "_client";
         } else if (destino.contains("servidor")) {
-            sufixo_timestamp += "_servidor";
+            sufixo_timestamp += "_server";
         } else if (destino.contains("embarcado")) {
-            sufixo_timestamp += "_embarcado";
+            sufixo_timestamp += "_embedded";
         }
         mensagem.adicionarAoMetadata(
-                String.format("timestamp_bus_msg_enviada%s", sufixo_timestamp),
+                String.format("timestamp_s3b_sent%s", sufixo_timestamp),
                 new JsonPrimitive(System.currentTimeMillis()));
         if (protocoloDestino == null) {
             LogUtils.logWarn("Protocolo de destino não encontrado para o endpoint '%s'. " +
@@ -122,7 +122,6 @@ public class Barramento {
                 LogUtils.logError("Falha ao enviar mensagem para '%s' via '%s': '%s'.", destino,
                         protocoloOrigem.getNomeProtocolo(), e.getMessage());
             }
-
         }
     }
 }

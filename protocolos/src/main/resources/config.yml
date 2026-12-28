@@ -1,4 +1,7 @@
 coap:
+  # Configuração de worker de processamento para o protocolo CoAP
+  workers: 4
+
   # Configuração do servidor CoAP
   host: localhost  # Endereço do servidor - 0.0.0.0 para abrir para TODAS conexões externas
   port: 5683       # Porta do servidor CoAP (padrão: 5683)
@@ -13,14 +16,21 @@ coap:
     max_incoming_block: 16384  # Tamanho máximo para recebimento
 
 mqtt:
+  # Configuração de worker de processamento para o protocolo MQTT
+  workers: 4
+
   # Configurações do broker MQTT
   bind: 127.0.0.1  # Endereço do broker - 0.0.0.0 para abrir para TODAS conexões externas
   port: 1883       # Porta do broker MQTT (padrão: 1883)
 
+  client:
+    id: barramento_mqtt
+    topic: topico/barramento
+
   # Mensagens em fila
   queued_message:
-    max_queue_size: 10
-    strategy: discard  # discard | discard-oldest
+    max_queue_size: 100000
+    strategy: discard-oldest  # discard | discard-oldest
 
   # Topic alias
   topic_alias:
@@ -29,16 +39,16 @@ mqtt:
 
   # Expiração de mensagens (segundos)
   message_expiry:
-    max_interval: 10
+    max_interval: 3600
 
   # Expiração de sessão (segundos)
   session_expiry:
-    max_interval: 10
+    max_interval: 3600
 
   # Keep-alive
   keep_alive:
     allow_unlimited: true
-    max_keep_alive: 5
+    max_keep_alive: 120
 
   # Tamanho máximo dos pacotes MQTT
   packets:
@@ -46,11 +56,11 @@ mqtt:
 
   # Máximo de pacotes pendentes por cliente
   receive_maximum:
-    server_receive_maximum: 5
+    server_receive_maximum: 500
 
   # QoS máximo aceito
   qos:
-    max_qos: 2
+    max_qos: 1
 
   # Wildcards (+ e #)
   wildcard_subscriptions:
@@ -66,8 +76,8 @@ mqtt:
 
   # Restrições gerais
   restrictions:
-    max_connections: 5
+    max_connections: 100
 
   # Persistência
   persistence:
-    mode: in_memory  # in_memory | file
+    mode: in-memory  # in-memory | file

@@ -4,6 +4,9 @@ import br.edu.unifei.barramento.Barramento;
 import br.edu.unifei.barramento.ControladorDoBarramento;
 import br.edu.unifei.barramento.workers.WorkerDeProcessamento;
 import br.edu.unifei.barramento.workers.WorkerDeRecepcao;
+import br.edu.unifei.utils.YamlUtils;
+
+import java.util.Map;
 
 /**
  * Controlador responsável por gerenciar a comunicação do protocolo CoAP, inicializando os workers responsáveis por
@@ -31,15 +34,21 @@ public class ControladorDoProtocoloCoAP extends ControladorDoBarramento {
      */
     @Override
     protected void iniciarWorkers() {
-        workerDeRecepcao = new WorkerDeRecepcao(filaDeMensagens);
-        workerDeProcessamento = new WorkerDeProcessamento(
-                protocoloCoAP,
-                barramento,
-                filaDeMensagens
-        );
+        Map<String, Object> config = YamlUtils.loadYamlConfig();
+        int nWorkers = YamlUtils.getInt(config, "coap.workers", 4);
 
-        new Thread(workerDeRecepcao).start();
-        new Thread(workerDeProcessamento).start();
+        for (int i = 0; i < nWorkers; i++) {
+            WorkerDeProcessamento worker = new WorkerDeProcessamento(
+                    protocoloCoAP, barramento, filaDeMensagens
+            );
+            workersDeProcessamento.add(worker);
+            Thread t = new Thread(worker, "coap_worker-" + i);
+            t.setDaemon(true);
+            t.start();
+        }
+
+        workerDeRecepcao = new WorkerDeRecepcao(filaDeMensagens);
+        new Thread(workerDeRecepcao, "coap-reception-worker").start();
     }
 
     /**
@@ -50,6 +59,6 @@ public class ControladorDoProtocoloCoAP extends ControladorDoBarramento {
     protected void pararWorkers() {
         protocoloCoAP.desconectar();
         workerDeRecepcao.parar();
-        workerDeProcessamento.parar();
+        workersDeProcessamento.forEach(WorkerDeProcessamento::parar);
     }
 }

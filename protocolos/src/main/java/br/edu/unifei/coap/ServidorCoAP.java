@@ -153,23 +153,32 @@ public class ServidorCoAP {
 
                     String acao = mensagemRecebida.getAcao();
                     String destino = mensagemRecebida.getDestino();
+                    String origem = mensagemRecebida.getOrigem();
 
                     String sufixo_timestamp = "";
-                    if (mensagemRecebida.getOrigem().contains("cliente")) {
-                        sufixo_timestamp += "_cliente";
-                    } else if (mensagemRecebida.getOrigem().contains("servidor")) {
-                        sufixo_timestamp += "_servidor";
-                    } else if (mensagemRecebida.getOrigem().contains("embarcado")) {
-                        sufixo_timestamp += "_embarcado";
+                    if (origem.contains("cliente")) {
+                        sufixo_timestamp += "_client";
+                    } else if (origem.contains("servidor")) {
+                        sufixo_timestamp += "_server";
+                    } else if (origem.contains("embarcado")) {
+                        sufixo_timestamp += "_embedded";
                     }
                     mensagemRecebida.adicionarAoMetadata(
-                            String.format("timestamp_bus_msg_recebida%s", sufixo_timestamp),
+                            String.format("timestamp_s3b_received%s", sufixo_timestamp),
                             new JsonPrimitive(System.currentTimeMillis()));
 
                     if (acao.equals("ENVIAR_MENSAGEM") && destino.isEmpty()) {
-                        Mensagem mensagemErro = getMensagemErro(mensagemRecebida);
-                        protocoloCoAP.enviarMensagem(mensagemErro);
+                        JsonObject conteudoErro = new JsonObject();
+                        conteudoErro.addProperty("resultado", "Erro no envio: Destino não informado.");
 
+                        Mensagem mensagemErro = new Mensagem(
+                                "ERRO_ENVIO",
+                                "barramento",
+                                origem,
+                                conteudoErro
+                        );
+
+                        mensagemErro.copiarMetadataDe(mensagemRecebida);
                         exchange.respond(CoAP.ResponseCode.BAD_REQUEST, "Destino não informado");
                         return;
                     }
@@ -183,24 +192,6 @@ public class ServidorCoAP {
                     LogUtils.logError("Erro ao processar mensagem recebida: %s", e.getMessage());
                     exchange.respond(CoAP.ResponseCode.INTERNAL_SERVER_ERROR, "Erro ao processar mensagem");
                 }
-            }
-
-            /**
-             * Gera uma mensagem de erro informado a falta de um destino na mensagem recebida.
-             *
-             * @param mensagemRecebida Mensagem recebida que gerou o erro.
-             * @return Uma instância de {@link Mensagem} com as informações do erro.
-             */
-            private Mensagem getMensagemErro(Mensagem mensagemRecebida) {
-                JsonObject conteudoErro = new JsonObject();
-                conteudoErro.addProperty("resultado", "Erro no envio: Destino não informado");
-
-                return new Mensagem(
-                        "ERRO_ENVIO",
-                        "barramento",
-                        mensagemRecebida.getOrigem(),
-                        conteudoErro
-                );
             }
         }
     }

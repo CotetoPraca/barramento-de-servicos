@@ -61,6 +61,9 @@ public class ProtocoloCoAP extends Protocolo {
     @Override
     public void desconectar() {
         try {
+            if (clienteCoAP != null) {
+                clienteCoAP.shutdown();
+            }
             if (servidorCoAP != null) {
                 servidorCoAP.parar();
             }

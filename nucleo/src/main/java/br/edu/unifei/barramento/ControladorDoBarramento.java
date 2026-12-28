@@ -4,13 +4,16 @@ import br.edu.unifei.barramento.workers.WorkerDeProcessamento;
 import br.edu.unifei.barramento.workers.WorkerDeRecepcao;
 import br.edu.unifei.modelos.mensagem.Mensagem;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Classe abstrata responsável por controlar o barramento, gerenciando workers de recepção e processamento.
  * Implementações concretas dessa classe devem inicializar e parar os workers conforme necessário.
  */
 public abstract class ControladorDoBarramento {
 
-    protected WorkerDeProcessamento workerDeProcessamento;
+    protected List<WorkerDeProcessamento> workersDeProcessamento = new ArrayList<>();
     protected WorkerDeRecepcao workerDeRecepcao;
     protected final FilaDeMensagens filaDeMensagens;
     protected final Barramento barramento;

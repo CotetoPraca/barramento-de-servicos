@@ -26,11 +26,6 @@ public class ComandoEnviarArquivosBase implements Comando {
     public Mensagem executar(Mensagem mensagem, Barramento barramento) {
         JsonObject resultado = new JsonObject();
 
-        // Mantém os metadados da mensagem original se houver
-        if (mensagem.getConteudo().has("metadata")) {
-            resultado.add("metadata", mensagem.getConteudo().getAsJsonObject("metadata"));
-        }
-
         try {
             File[] files = FileUtils.getFiles(
                     "modelos/mensagem/Mensagem.java",
@@ -40,20 +35,29 @@ public class ComandoEnviarArquivosBase implements Comando {
             byte[] zipBytes = FileUtils.zipFiles(files);
             String zipBase64 = FileUtils.encodeToBase64(zipBytes);
             resultado.addProperty("resposta", zipBase64);
-            return new Mensagem("ARQUIVOS_BASE", "barramento", mensagem.getOrigem(), resultado);
+
+            Mensagem resposta = new Mensagem("ARQUIVOS_BASE", "barramento", mensagem.getOrigem(), resultado);
+            resposta.copiarMetadataDe(mensagem);
+            return resposta;
 
         } catch (FileNotFoundException e) {
             LogUtils.logError("Nenhum arquivo foi encontrado. Abortando envio.");
 
             resultado.addProperty("erro", "Erro ao encontrar os arquivos de base. " +
                     "Verifique as configurações do barramento.");
-            return new Mensagem("ERRO_ENVIO", "barramento", mensagem.getOrigem(), resultado);
+
+            Mensagem resposta = new Mensagem("ERRO_ENVIO", "barramento", mensagem.getOrigem(), resultado);
+            resposta.copiarMetadataDe(mensagem);
+            return resposta;
 
         } catch (IOException e) {
             LogUtils.logError("Erro ao compactar e codificar os arquivos. %s", e.getMessage());
             resultado.addProperty("erro", "Erro ao compactar e codificar os arquivos. " +
                     "Verifique as configurações do Barramento.");
-            return new Mensagem("ERRO_CODIFICACAO", "barramento", mensagem.getOrigem(), resultado);
+
+            Mensagem resposta = new Mensagem("ERRO_CODIFICACAO", "barramento", mensagem.getOrigem(), resultado);
+            resposta.copiarMetadataDe(mensagem);
+            return resposta;
         }
     }
 }
